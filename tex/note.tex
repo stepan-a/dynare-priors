@@ -1350,4 +1350,118 @@ $\sigma_{\star}<\mu_{\star}-a$, because the density of the truncated normal
 distribution is log-concave. The limit case,
 $\sigma_{\star}=\mu_{\star}-a$, is the (shifted) exponential distribution.
 
+\section{Uniform distributions}\label{sec:UniformDistributions}
+
+\begin{definition}\label{UniformDefinition}
+  A real random variable has a uniform distribution on the interval
+  $[a,b]$, with $-\infty<a<b<\infty$, if and only if its probability
+  density function is given by the following equation:
+  \[
+    f(x) =
+    \begin{cases}
+      \frac{1}{b-a} &\text{if } a\leq x\leq b\text{,} \\
+      0 &\text{otherwise.}
+    \end{cases}
+  \]
+\end{definition}
+
+We will denote $X\sim \mathcal U(a, b)$. The cumulative distribution
+function is $F(x) = \nicefrac{(x-a)}{(b-a)}$ for any $x\in[a,b]$. In
+\Dynare\ this distribution may be specified as a prior using the keyword
+\verb+UNIFORM_PDF+.\newline
+
+If $U\sim\mathcal U(0,1)$, then $a+(b-a)U\sim\mathcal U(a,b)$. The uniform
+distribution on $[0,1]$ is a beta distribution, $\mathcal B(1,1)$ (see
+section \ref{sec:BetaDistributions}), and the uniform distribution on
+$[a,b]$ is the limit of the truncated normal distribution on the same
+interval when $\sigma$ goes to infinity (see section
+\ref{subsec:TruncatedNormalDistribution}).\newline
+
+\begin{proposition}\label{UniformMoments}
+  The expectation and variance of $X\sim \mathcal U(a, b)$ are:
+  \[
+    \begin{split}
+      \mu &= \frac{a+b}{2}\\
+      \sigma^2 &= \frac{(b-a)^2}{12}
+    \end{split}
+  \]
+\end{proposition}
+
+\begin{proof}[Proof of proposition \ref{UniformMoments}]
+  Let $U\sim\mathcal U(0,1)$. We have:
+  \[
+    \mathbb E[U] = \int_0^1u\mathrm du = \frac{1}{2}
+    \quad\text{and}\quad
+    \mathbb E\left[U^2\right] = \int_0^1u^2\mathrm du = \frac{1}{3}
+  \]
+  so that $\mathbb V[U] = \frac{1}{3}-\frac{1}{4} = \frac{1}{12}$. The
+  results follow from $X = a+(b-a)U$.
+\end{proof}
+
+The system of equations defining the expectation and the variance can be
+solved for the bounds:
+\begin{equation}\label{UniformBounds}
+  \begin{split}
+    a &= \mu - \sqrt{3}\sigma\\
+    b &= \mu + \sqrt{3}\sigma
+  \end{split}
+\end{equation}
+
+The user can specify this prior in two ways. The first one is to provide
+the bounds, as the third and fourth parameters of the prior, and to leave
+the expectation and standard deviation empty. The second one is to
+provide the expectation and the standard deviation, in which case \Dynare\
+computes the bounds with equation \eqref{UniformBounds}, in the Matlab
+function \verb+uniform_specification.m+. For instance, the two following
+lines define (up to the rounding of the standard deviation) the same
+uniform prior on $[0,1]$:
+\begin{verbatim}
+  rho, UNIFORM_PDF, , , 0, 1;
+  rho, UNIFORM_PDF, 0.5, 0.288675;
+\end{verbatim}
+\Dynare\ returns an error if the expectation or the standard deviation is
+provided together with the two bounds. With the second approach one
+should check that the implied bounds are admissible. For instance, the
+lower bound is negative if $\mu<\sqrt{3}\sigma$, which does not make sense
+if the parameter is a standard deviation.\newline
+
+The density is constant, so that any value in $[a,b]$ is a mode. Hence,
+contrary to the other distributions, the uniform distribution cannot be
+defined from its mode and variance.
+
+\begin{remark}
+  If all the priors are uniform, the posterior density is proportional to
+  the likelihood on the support of the prior. The posterior mode is then
+  the maximum likelihood estimator under the constraint that the
+  parameters belong to this support. The bounds matter: the posterior
+  density is zero outside of $[a,b]$, whatever the information brought by
+  the data, and, as long as the likelihood is negligible outside of
+  $[a,b]$, widening the interval reduces the marginal density of the data
+  (which is proportional to $\nicefrac{1}{(b-a)}$) without affecting the
+  posterior distribution.
+\end{remark}
+
+\begin{remark}
+  A uniform prior is informative. First, it allows to compare the
+  probabilities of any two intervals $[a_1,b_1]$ and $[a_2,b_2]$ included
+  in $[a,b]$:
+  \[
+    \frac{\mathbb P\left[X\in[a_1,b_1]\right]}{\mathbb P\left[X\in[a_2,b_2]\right]} = \frac{b_1-a_1}{b_2-a_2}
+  \]
+  With this prior we claim, before observing the data, that the parameter
+  is twice as likely to be in an interval twice as long, and that two
+  intervals of the same length are equally likely wherever they are in
+  $[a,b]$. Someone who knows nothing about the parameter, except that it
+  belongs to $[a,b]$, would not be able to make such statements. Second,
+  a uniform prior is not invariant to a change of
+  parameterization. For instance, if the prior for a standard
+  deviation $X$ is $\mathcal U(0,b)$, then the density of the implied prior
+  for the variance, $V=X^2$, is:
+  \[
+    f_V(v) = \frac{1}{b}\left|\frac{\mathrm d}{\mathrm dv}\sqrt{v}\right| = \frac{1}{2b\sqrt{v}}
+  \]
+  for any $v\in(0,b^2]$, which is monotone decreasing with a vertical
+  asymptote at zero.
+\end{remark}
+
 \end{document}
