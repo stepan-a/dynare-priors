@@ -954,6 +954,99 @@ which are positive if and only if $\sigma^2<\mu(1-\mu)$.
 \end{proof}
 
 Again, it is possible to compute the hyper-parameters from the mode and variance, solving a cubic equation.
+This is done, if $\alpha>1$ and $\beta>1$, in the Matlab function
+\verb+mode_and_variance_to_mean.m+. In \Dynare\ the beta distribution may be
+specified as a prior using the keyword \verb+BETA_PDF+. The user has to
+specify the expectation and standard deviation of the distribution.
+
+\subsection{Generalized beta distribution}\label{subsec:GeneralizedBetaDistribution}
+The support of the beta distribution is by default the interval $[0,1]$.
+In \Dynare\ the user can choose another interval, $[a,b]$ with
+$-\infty<a<b<\infty$, by providing the two bounds (the third and fourth
+parameters of the prior).
+
+\begin{definition}\label{GeneralizedBetaDefinition}
+  Let $Z\sim\mathcal B(\alpha,\beta)$. The random variable $X = a+(b-a)Z$ is
+  said to have a generalized beta distribution on $[a,b]$, denoted
+  $\mathcal B_{[a,b]}(\alpha,\beta)$.
+\end{definition}
+
+\begin{proposition}\label{GeneralizedBetaDensity}
+  The density of $X\sim\mathcal B_{[a,b]}(\alpha,\beta)$ is, for any $x\in[a,b]$:
+  \[
+    f(x) = \frac{(x-a)^{\alpha-1}(b-x)^{\beta-1}}{B(\alpha,\beta)(b-a)^{\alpha+\beta-1}}
+  \]
+\end{proposition}
+
+\begin{proof}[Proof of proposition \ref{GeneralizedBetaDensity}]
+  Let $f_Z$ be the density of $Z\sim\mathcal B(\alpha,\beta)$. By applying the
+  change of variable formula, with $z = \nicefrac{(x-a)}{(b-a)}$ and
+  $1-z = \nicefrac{(b-x)}{(b-a)}$, we have:
+  \[
+    \begin{split}
+      f(x) &= f_Z\left(\frac{x-a}{b-a}\right) \times \frac{1}{b-a}\\
+      &= B(\alpha,\beta)^{-1}\left(\frac{x-a}{b-a}\right)^{\alpha-1}\left(\frac{b-x}{b-a}\right)^{\beta-1}\frac{1}{b-a}
+    \end{split}
+  \]
+  and the result follows by collecting the powers of $b-a$.
+\end{proof}
+
+\begin{proposition}\label{GeneralizedBetaMoments}
+  The expectation and variance of $X\sim\mathcal B_{[a,b]}(\alpha,\beta)$ are:
+  \[
+    \begin{split}
+      \mu &= a+(b-a)\frac{\alpha}{\alpha+\beta}\\
+      \sigma^2 &= (b-a)^2\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}
+    \end{split}
+  \]
+  and, if $\alpha>1$ and $\beta>1$, its mode is:
+  \[
+    m = a+(b-a)\frac{\alpha-1}{\alpha+\beta-2}
+  \]
+\end{proposition}
+
+\begin{proof}[Proof of proposition \ref{GeneralizedBetaMoments}]
+  Direct from propositions \ref{BetaMoments} and \ref{BetaMode}, because $X$
+  is an increasing affine function of $Z$.
+\end{proof}
+
+The hyperparameters are obtained by applying the formulas given for the
+beta distribution to the expectation and variance of $Z$:
+\[
+  \tilde\mu = \frac{\mu-a}{b-a}
+  \quad\text{and}\quad
+  \tilde\sigma^2 = \frac{\sigma^2}{(b-a)^2}
+\]
+We have:
+\[
+  \begin{split}
+    \alpha &= \tilde\mu\left(\frac{\tilde\mu(1-\tilde\mu)}{\tilde\sigma^2}-1\right) = \frac{\mu-a}{b-a}\left(\frac{(\mu-a)(b-\mu)}{\sigma^2}-1\right)\\
+    \beta &= (1-\tilde\mu)\left(\frac{\tilde\mu(1-\tilde\mu)}{\tilde\sigma^2}-1\right) = \frac{b-\mu}{b-a}\left(\frac{(\mu-a)(b-\mu)}{\sigma^2}-1\right)
+  \end{split}
+\]
+which are positive if and only if $a<\mu<b$ and $\sigma^2<(\mu-a)(b-\mu)$.
+This is done in the Matlab function \verb+beta_specification.m+.\newline
+
+This distribution is useful, for instance, as a prior for a
+correlation, which belongs to $[-1,1]$:
+\begin{verbatim}
+  corr e, u, BETA_PDF, 0, 0.3, -1, 1;
+\end{verbatim}
+With a zero expectation on this interval we have
+$\alpha=\beta=\frac{1}{2}\left(\frac{1}{\sigma^2}-1\right)$, that is
+$\alpha=\beta\approx 5.06$ in this example. The density is symmetric around
+zero, and is unimodal if and only if $\sigma<\nicefrac{1}{\sqrt{3}}$. If
+$\sigma=\nicefrac{1}{\sqrt{3}}$ we obtain the uniform distribution on
+$[-1,1]$, and if $\sigma$ is greater the density is not finite at $-1$ and
+$1$.
+
+\begin{remark}
+  The bounds of the generalized beta distribution rescale the
+  distribution, they do not truncate it: contrary to the truncated normal
+  distribution (see section \ref{subsec:TruncatedNormalDistribution}), the
+  expectation and standard deviation declared by the user are the moments
+  of the prior.
+\end{remark}
 
 \section{Weibull distributions}\label{sec:WeibullDistributions}
 
