@@ -666,8 +666,8 @@ for $\sigma^2$ and rearranging we obtain:
 \[
 \frac{\sigma^2}{m^2} = \frac{\nu+1}{\nu-2} - \frac{\nu+1}{2} \left(\frac{\Gamma\left(\frac{\nu-1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)}\right)^2
 \]
-This equation can be solved numerically for $\nu$, and we then have
-$s = (\nu+1)m^2$. Note that in the case of an infinite
+The Matlab function \verb+mode_and_variance_to_mean.m+ numerically solves
+this equation for $\nu$ and computes $s = (\nu+1)m^2$. Note that in the case of an infinite
 variance we have a closed form solution:
 \[
   \begin{split}
