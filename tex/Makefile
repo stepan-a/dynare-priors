@@ -1,6 +1,6 @@
 LATEX=pdflatex
 
-.PHONY=clean clean-all
+.PHONY: all clean clean-all
 
 all: note.pdf clean
 
