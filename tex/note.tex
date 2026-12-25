@@ -41,16 +41,16 @@
   \[
     \Gamma(n) = \int_0^{\infty}x^{n-1}e^{-x}\mathrm d x
   \]
-  for any $x>0$, zero elsewhere.
+  for any $n>0$.
 \end{definition}
 
-One can easily prove that the foillowing identities hold:
+One can easily prove that the following identities hold:
 $\Gamma(1) = 1$, $\Gamma\left(\frac{1}{2}\right)=\sqrt{\pi}$ and
-$\Gamma(n)=(n-1)\Gamma(n-1)$.
+$\Gamma(n)=(n-1)\Gamma(n-1)$ for any $n>1$.
 
 \begin{definition}
   A positive real random variable has a gamma distribution with
-  parameters $\alpha>0$ (shape) and $\beta>0$ (scale) if and only of
+  parameters $\alpha>0$ (shape) and $\beta>0$ (scale) if and only if
   its probability density function is given by the following equation:
   \[
     f(x)=\mathcal C(\alpha,\beta)^{-1} \times x^{\alpha-1}e^{-\frac{x}{\beta}}
@@ -138,7 +138,7 @@ $\Gamma(n)=(n-1)\Gamma(n-1)$.
       \left\{ -\frac{1-\alpha}{x}-\frac{1}{\beta} \right\} \\
      \end{split}
    \]
-   If $\alpha\leq 1$ the density is monotone decreasing and we have a vertical asymptote at zero. Consequently, if $\alpha\leq 1$ we must have $m=0$. If the shape parameter is greater than one, the previous derivative is non negative if and only if:
+   If $\alpha\leq 1$ the density is monotone decreasing, with a vertical asymptote at zero if $\alpha<1$. Consequently, if $\alpha\leq 1$ we must have $m=0$. If the shape parameter is greater than one, the previous derivative is non negative if and only if:
    \[
      -\frac{1-\alpha}{x}-\frac{1}{\beta}\geq 0
    \]
@@ -146,7 +146,7 @@ $\Gamma(n)=(n-1)\Gamma(n-1)$.
    \[
      x \leq (\alpha-1)\beta
    \]
-   If the shape parameter is greater than one, $\alpha>1$, we have $m=(\alpha-1)\beta$. If the shape parameter is equal to one, the mode is also zero but without vertical asymptot (the slope of the density is null at zero).
+   If the shape parameter is greater than one, $\alpha>1$, we have $m=(\alpha-1)\beta$. If the shape parameter is equal to one, the mode is also zero but without vertical asymptote (the density and its slope are finite at zero, respectively equal to $\nicefrac{1}{\beta}$ and $-\nicefrac{1}{\beta^2}$).
  \end{proof}
 
  \begin{remark}
@@ -179,7 +179,7 @@ $\Gamma(n)=(n-1)\Gamma(n-1)$.
   Let $X>0$ gamma random variable parameterized by a shape
   $\frac{\nu}{2}>0$ and a scale $\frac{2}{s}>0$. We will denote
   $X\sim G_2(\nu, s) \equiv G\left(\frac{\nu}{2}, \frac{2}{s}\right)$,
-  and say that $X$ has a gamma distribution of types II.
+  and say that $X$ has a gamma distribution of type II.
 \end{definition}
 
 \begin{definition}
@@ -243,7 +243,7 @@ These distributions are not implemented in Dynare but can be easily built from t
    \label{GammaDistribution:type1:moments}
    If $X\sim G_1(\nu, s)$, then the expectation and variance of $X$ are:
    \[
-     \mu = \sqrt{\frac{\nu}{s}}\frac{\Gamma\left(\frac{\nu+1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)}
+     \mu = \sqrt{\frac{2}{s}}\frac{\Gamma\left(\frac{\nu+1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)}
    \]
    \[
      \sigma^2 = \frac{\nu}{s} - \mu^2
@@ -261,13 +261,13 @@ By definition, we have:
 \]
 So that
 \[
-\mu = \sqrt{\frac{\nu}{s}}\frac{\Gamma\left(\frac{\nu+1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)}
+\mu = \sqrt{\frac{2}{s}}\frac{\Gamma\left(\frac{\nu+1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)}
 \]
 For the second order moment, we have by definitions of the gamma distributions of types I and II:
 \[
 \mathbb E\left[Y^2\right] = \mathbb E [X]
 \]
-where $X~G_2(\nu, s)$. From proposition \ref{GammaDistribution:type2:moments}, we obtain:
+where $X\sim G_2(\nu, s)$. From proposition \ref{GammaDistribution:type2:moments}, we obtain:
 \[
 \mathbb E\left[Y^2\right] = \frac{\nu}{s}
 \]
@@ -286,14 +286,14 @@ where $X~G_2(\nu, s)$. From proposition \ref{GammaDistribution:type2:moments}, w
  $\lambda^{-1}$, $\xi(\lambda)$, is also a gamma distribution:
  $G\left(1,\frac{1}{\lambda}\right)$. Again the exponential prior is
  not implemented in dynare but is obtained from the gamma distribution
- as long as the prior expectation is the squared root of the prior
+ as long as the prior expectation is the square root of the prior
  variance. As a consequence, by using the gamma prior and setting
  $\mu=\sigma$ the user chooses a distribution whose mode is zero.
 
  \subsection{Shifted Gamma distribution}\label{subsec:ShiftedGammaDistribution}
  The support of the gamma distribution is by default the positive real
  line. In \Dynare\ the user has the possibility to shift the support
- if this distribution. This may be useful, for instance, if someone
+ of this distribution. This may be useful, for instance, if someone
  wants to estimate the elasticity of substitution of a CES production
  function with the (deterministic) belief that this elasticity has to
  be greater than one (Cobb-Douglas technology). The density is then
