@@ -3,6 +3,7 @@ dont l'espérance, ou le mode, et un quantile sont donnés."""
 import random
 import sys
 from math import inf
+from multiprocessing import Pool, cpu_count
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "web"))
@@ -33,16 +34,24 @@ def attendu(loi, k, x, q, p):
 
 CAS = [("beta", "mu", 1), ("beta", "mode", 1), ("normale", "mode", 1), ("gamma", "mu", inf), ("gamma", "mode", inf),
        ("invgamma2", "mu", inf), ("invgamma2", "mode", inf), ("invgamma1", "mode", inf)]
-essais = refus = faux = 0
-for n in range(400):
-    x, p = R.uniform(.05, .95), R.uniform(.03, .97)
-    q = R.uniform(.02, .98) if n % 2 else x*(1 + R.choice((-1, 1))*10**R.uniform(-4, -2))
-    for loi, k, ub in CAS:
-        c = nombre(loi, k, x, q, p, ub)
-        essais += 1
-        refus += c is None
-        if c is not None and c not in attendu(loi, k, x, q, p):
-            faux += 1
-            print("contraire :", loi, k, x, q, p, c, attendu(loi, k, x, q, p))
-print(f"théorie : {essais} essais, {refus} trop concentrés, {faux} contraires")
-sys.exit(faux > 0)
+
+
+def essaie(tirage):
+    """Résultats (loi, k, x, q, p, nombre trouvé, attendu) pour un tirage."""
+    x, q, p = tirage
+    return [(loi, k, x, q, p, nombre(loi, k, x, q, p, ub), attendu(loi, k, x, q, p)) for loi, k, ub in CAS]
+
+
+if __name__ == "__main__":
+    tirages = []
+    for n in range(400):
+        x, p = R.uniform(.05, .95), R.uniform(.03, .97)
+        q = R.uniform(.02, .98) if n % 2 else x*(1 + R.choice((-1, 1))*10**R.uniform(-4, -2))
+        tirages.append((x, q, p))
+    with Pool(min(4, cpu_count())) as pool:
+        r = [e for l in pool.imap(essaie, tirages, chunksize=5) for e in l]
+    contraires = [e for e in r if e[5] is not None and e[5] not in e[6]]
+    for e in contraires:
+        print("contraire :", *e)
+    print(f"théorie : {len(r)} essais, {sum(e[5] is None for e in r)} trop concentrés, {len(contraires)} contraires")
+    sys.exit(len(contraires) > 0)

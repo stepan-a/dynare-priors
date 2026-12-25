@@ -1,6 +1,6 @@
 # make serve   application sur http://127.0.0.1:8000/
 # make test    compare priors.py et prior_specification.m (MATLAB ou OCTAVE=1)
-# make deploy  met l'application en ligne
+# make deploy  met l'application en ligne (fait par puck à chaque push : ithaca-ci.sh)
 PYODIDE = 314.0.8
 PYODIDE_URL = https://cdn.jsdelivr.net/pyodide/v$(PYODIDE)/full
 PYODIDE_FILES = pyodide-lock.json pyodide.asm.mjs pyodide.asm.wasm pyodide.mjs python_stdlib.zip
@@ -8,7 +8,7 @@ TARGET ?= puck:/puck/www/dynare.adjemian.eu/prior/
 MATLAB ?= matlab
 TMP = build
 
-.PHONY: all serve test deploy clean
+.PHONY: all serve test theorie cas deploy clean
 
 all: web/priors.json web/pyodide/.complet
 
@@ -27,13 +27,22 @@ serve: all
 
 test:
 	mkdir -p $(TMP)
-	python3 -B tests/theorie.py
-	python3 -B tests/cas.py > $(TMP)/cas.csv
+	$(MAKE) -j2 theorie cas
 ifdef OCTAVE
-	cd tests && octave-cli --quiet compare.m
+	$(MAKE) -j4 octave-1 octave-2 octave-3 octave-4
 else
 	cd tests && $(MATLAB) -batch compare
 endif
+
+theorie:
+	python3 -B tests/theorie.py
+
+cas:
+	python3 -B tests/cas.py > $(TMP)/cas.csv
+
+# Octave est lent : un cas sur huit, répartis entre quatre processus.
+octave-%:
+	cd tests && PART=$* octave-cli --quiet compare.m
 
 deploy: all
 	rsync --recursive --links --times --delete --exclude=.complet web/ $(TARGET)

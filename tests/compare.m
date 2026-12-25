@@ -2,7 +2,12 @@
 addpath(fullfile(pwd, '..', 'web'))
 warning('off', 'all')
 D = csvread(fullfile('..', 'build', 'cas.csv'));
-if exist('OCTAVE_VERSION', 'builtin'), D = D(1:8:end,:); end % Octave est plus lent.
+if exist('OCTAVE_VERSION', 'builtin')
+    % Octave est plus lent : un cas sur huit, dont le quart numéro PART.
+    D = D(1:8:end,:);
+    part = str2double(getenv('PART'));
+    if ~isnan(part), D = D(part:4:end,:); end
+end
 names = {'gamma', 'inv_gamma1', 'inv_gamma2', 'weibull', 'beta', 'normal', 'uniform'};
 moments = {'mean', 'std', 'mode'};
 status = {'NoSolution', 'TooConcentrated', 'Undetermined'};
@@ -46,4 +51,4 @@ for l = 1:7
     fprintf('%-11s erreur relative maximale %.1e\n', names{l}, worst(l))
 end
 fprintf('%d cas, %d differences\n', size(D, 1), bad)
-if bad, exit(1), end
+if bad || ~size(D, 1), exit(1), end
