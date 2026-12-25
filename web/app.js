@@ -11,8 +11,10 @@
   'use strict';
 
   const { installe, lois, charge, FR } = window.priors;
-  // Adresses de la note, à compléter quand elle est publiée.
-  const NOTE = { fr: '', en: '' };
+  const NOTE = {
+    fr: 'https://stephane-adjemian.fr/posts/lois-a-priori-dans-dynare/?lang=fr',
+    en: 'https://stephane-adjemian.fr/en/posts/prior-distributions-in-dynare/?lang=en'
+  };
   const NOMS = { beta: 'beta', gamma: 'gamma', inv_gamma1: 'invgamma1', inv_gamma2: 'invgamma2',
                  normal: 'normale', uniform: 'uniforme', weibull: 'weibull' };
   const T = FR ? {
@@ -158,8 +160,7 @@
     if (FR) q.delete('lang'); else q.set('lang', 'fr');
     e.currentTarget.href = '?' + q;
   });
-  const note = NOTE[FR ? 'fr' : 'en'];
-  $('footer').append(...(note ? [el('a', { href: note }, T.note)] : []),
+  $('footer').append(el('a', { href: NOTE[FR ? 'fr' : 'en'] }, T.note),
     el('a', { href: 'prior_specification.m', download: '' }, T.matlab + ' (prior_specification.m)'),
     el('a', { href: 'https://github.com/stepan-a/dynare-priors' }, T.source));
 
