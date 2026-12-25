@@ -1,0 +1,86 @@
+/* Application : mêmes couleurs que le site où la note est publiée. */
+:root {
+    --fond: #FBFAF7;
+    --encre: #1F2328;
+    --encre-douce: #3B4048;
+    --discret: #6B7079;
+    --filet: #E7E3DA;
+    --accent: #1F6F6B;
+    --accent-fonce: #134E4B;
+    --fond-code: #F2EFE8;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: 1rem 1.5rem;
+    color: var(--encre);
+    background: var(--fond);
+    font-family: var(--sans);
+}
+header, footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    align-items: baseline;
+}
+header { justify-content: space-between; }
+h1 { margin: 0; font-size: 1.375rem; font-weight: 600; }
+a { color: var(--accent); }
+header a, footer { font-size: 0.875rem; }
+#lois {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 1rem 0;
+}
+#lois button {
+    padding: 0.4rem 0.9rem;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--encre-douce);
+    background: transparent;
+    border: 1px solid var(--filet);
+    border-radius: 6px;
+    cursor: pointer;
+}
+#lois button:hover { border-color: var(--accent); }
+#lois button[aria-pressed="true"] { color: #fff; background: var(--accent); border-color: var(--accent); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.loi {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 0 2rem;
+    margin: 0 0 1rem;
+}
+.loi-haut { display: none; }
+.loi .gauche > svg { margin-top: 0; }
+.loi .droite .loi-aide { margin-top: 0; }
+.loi .droite .loi-curseurs { grid-template-columns: 1fr; }
+.loi .loi-message { min-height: 3em; }
+.loi pre {
+    position: relative;
+    margin: 0.75rem 0 0;
+    padding: 0.6rem 0.9rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: ui-monospace, "Roboto Mono", Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    background: var(--fond-code);
+    border-radius: 6px;
+}
+.loi pre code { font: inherit; }
+/* Flottant : le code passe à la ligne au lieu de passer dessous. */
+.loi pre .copie { float: right; margin: -0.2rem -0.5rem 0 0.75rem; color: var(--accent); background: var(--fond-code); }
+/* Pas de déclaration à copier tant que la loi demandée n'est pas calculée. */
+.loi.impossible pre, .loi.premier pre { visibility: hidden; }
+.loi.premier .gauche > svg { opacity: 0.25; }
+/* Ici, pas de police de MathJax pour les symboles. */
+.loi-curseur > .symbole { font-family: var(--serif); font-style: italic; font-size: 1.0625rem; transform: none; }
+@media (max-width: 800px) {
+    body { padding: 0.75rem; }
+    .loi { grid-template-columns: minmax(0, 1fr); padding: 0.75rem; }
+    .loi .droite { margin-top: 1rem; }
+}

@@ -1,0 +1,174 @@
+/* Graphiques interactifs des lois a priori (priors.js). */
+.loi {
+    margin: 2em 0;
+    padding: 1rem 1.25rem 1.1rem;
+    border: 1px solid var(--filet);
+    border-radius: 8px;
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: left;
+    -webkit-hyphens: manual;
+    hyphens: manual;
+}
+.loi-haut {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    justify-content: space-between;
+    align-items: center;
+}
+.loi-titre {
+    font-weight: 600;
+}
+.loi button {
+    font: inherit;
+    font-size: 0.8125rem;
+    color: var(--encre-douce);
+    background: transparent;
+    border: 0;
+    padding: 0.25rem 0.8rem;
+    cursor: pointer;
+}
+.loi button:hover {
+    color: var(--accent-fonce);
+}
+.loi svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0.75rem 0 0.25rem;
+    font-family: var(--sans);
+    touch-action: pan-y;
+}
+.loi svg text {
+    font-size: 12px;
+    fill: var(--discret);
+}
+.loi .grille { stroke: var(--filet); stroke-width: 1; }
+.loi .axe { stroke: var(--discret); stroke-width: 1; }
+.loi .aire { fill: var(--accent); fill-opacity: 0.1; }
+.loi .aire.centrale { fill-opacity: 0.16; }
+.loi .densite { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.loi .reference { fill: none; stroke: var(--discret); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.loi .esperance { stroke: var(--encre); stroke-width: 1.5; }
+.loi .mode { stroke: var(--encre); stroke-width: 1.5; stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+.loi .viseur { stroke: var(--discret); stroke-width: 1; }
+.loi .point { fill: var(--accent); stroke: var(--fond); stroke-width: 2; }
+.loi svg .lecture { fill: var(--encre); }
+.loi.impossible .densite,
+.loi.impossible .aire,
+.loi.impossible .esperance,
+.loi.impossible .mode { opacity: 0.25; }
+@media (max-width: 600px) {
+    .loi svg[role="img"] text { font-size: 19px; }
+}
+.loi-actions button {
+    color: var(--accent);
+    padding-left: 0;
+}
+.loi-legende {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.25rem;
+    color: var(--discret);
+    font-size: 0.8125rem;
+}
+.loi-legende svg {
+    display: inline-block;
+    width: 24px;
+    height: 10px;
+    margin: 0 0.4em 0 0;
+}
+.loi-curseurs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 0.9rem 2rem;
+    margin: 0.6rem 0 0.9rem;
+}
+.loi-aide {
+    margin: 0.75rem 0 0;
+    color: var(--discret);
+}
+.loi-groupe {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.loi-groupe legend {
+    padding: 0 0 0.3rem;
+    font-weight: 600;
+    font-size: 0.8125rem;
+}
+.loi-curseur {
+    display: grid;
+    grid-template-columns: 3.6rem 1fr 5rem;
+    gap: 0.25rem 0.6rem;
+    align-items: center;
+}
+.loi input[type="range"] {
+    width: 100%;
+    min-width: 0;
+    accent-color: #A9AEB5;
+}
+/* Les deux valeurs qui définissent la loi. */
+.loi-curseur.fixe input[type="range"] {
+    accent-color: var(--accent);
+}
+.loi-curseur.fixe > input[type="text"] {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+.loi .ordre {
+    white-space: nowrap;
+}
+.loi input[type="text"] {
+    width: 100%;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--encre);
+    background: var(--fond);
+    border: 1px solid var(--filet);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+}
+.loi .ordre input[type="text"] {
+    width: 2.3rem;
+    padding: 0.1rem 0.25rem;
+}
+/* Police des formules : chargée par MathJax, déjà italique. */
+.loi-curseur > .symbole {
+    font-family: MJXTEX-I, MJXTEX, var(--serif);
+    font-size: 1.1875rem;
+    line-height: 1;
+    transform: translateY(0.2em);     /* métriques de cette police */
+}
+.loi input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+.loi-infini {
+    grid-column: 2 / -1;
+    color: var(--encre-douce);
+}
+#content .loi pre {
+    margin: 0.75rem 0 0;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.8125rem;
+}
+.loi-message {
+    min-height: 1.5em;
+    margin: 0.5rem 0 0;
+    color: var(--discret);
+}
+.loi-message.erreur {
+    color: #9A3412;
+}
+@media print {
+    .loi-aide, .loi-curseurs, .loi-actions { display: none; }
+}

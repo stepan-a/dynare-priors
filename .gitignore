@@ -1,4 +1,3 @@
-tex/auto/*
-tex/note.aux
-tex/note.log
-*.pdf
+build/
+web/pyodide/
+__pycache__/
