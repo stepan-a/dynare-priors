@@ -684,6 +684,62 @@ gaussian noise, the Normal (for the parameters) – Inverse Gamma
 not true for DSGE models, there is no computational advantage in
 choosing the inverse gamma prior.
 
+\subsection{Shifted inverted gamma distributions}\label{subsec:ShiftedInvertedGammaDistributions}
+As for the gamma distribution (see section
+\ref{subsec:ShiftedGammaDistribution}), the user has the possibility to
+shift the support of the inverted gamma distributions of types I and II,
+by providing a lower bound $\delta\in\mathbb R$ (the third parameter of
+the prior, zero by default). The prior is then the distribution of
+$X = \delta + Y$, with $Y\sim IG_1(\nu,s)$ or $Y\sim IG_2(\nu,s)$, and its
+density is, for any $x>\delta$:
+\[
+  f(x) = \widetilde{\mathcal C}\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1}(x-\delta)^{-\nu-1}e^{-\frac{s}{2(x-\delta)^2}}
+\]
+for the type I, and:
+\[
+  f(x) = \mathcal C\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1}(x-\delta)^{-\frac{\nu}{2}-1}e^{-\frac{s}{2(x-\delta)}}
+\]
+for the type II. The expectation and the mode are shifted by $\delta$,
+while the variance is unchanged. The hyperparameters are obtained by
+replacing $\mu$ by $\mu-\delta$ (or $m$ by $m-\delta$) in the formulas of
+section \ref{sec:InvertedGammaDistributionsOfType1And2}, which requires
+that $\mu>\delta$ (or $m>\delta$). For the type II we have:
+\[
+  \begin{split}
+    s &= 2(\mu-\delta)\left(1+\frac{(\mu-\delta)^2}{\sigma^2}\right)\\
+    \nu &= 2\left(2+\frac{(\mu-\delta)^2}{\sigma^2}\right)
+  \end{split}
+\]
+and for the type I, $\nu$ solves:
+\[
+2\Gamma\left(\frac{\nu}{2}\right)^2(\mu-\delta)^2 = \left(\sigma^2 + (\mu-\delta)^2\right)(\nu-2)\Gamma\left(\frac{\nu-1}{2}\right)^2
+\]
+with $s = \left(\sigma^2 + (\mu-\delta)^2\right)(\nu-2)$. If the variance is
+infinite, we have $\nu=2$ and $s=\frac{2}{\pi}(\mu-\delta)^2$ for the type
+I, and $\nu=4$ and $s=2(\mu-\delta)$ for the type II.\newline
+
+For instance, the following line defines a prior for the standard
+deviation of a shock, with expectation 0.02 and infinite variance, which
+excludes the values smaller than 0.005:
+\begin{verbatim}
+  stderr e, INV_GAMMA_PDF, 0.02, inf, 0.005;
+\end{verbatim}
+
+\begin{remark}
+  The density of an inverted gamma distribution goes to zero, as all its
+  derivatives, at the lower bound of its support. Without shift, the prior
+  already excludes the values close to zero. A positive $\delta$ moves this
+  region to the right.
+\end{remark}
+
+\begin{remark}
+  Without shift, a prior $IG_1(\nu,s)$ for a standard deviation is
+  equivalent to a prior $IG_2(\nu,s)$ for the variance. This is no longer
+  true with shifted distributions: if $X=\delta+Y$ with $Y\sim IG_1(\nu,s)$,
+  then $X^2=\delta^2+2\delta Y+Y^2$ is not distributed as a shifted inverted
+  gamma of type II if $\delta\neq 0$.
+\end{remark}
+
 \section{Beta distributions}\label{sec:BetaDistributions}
 
 \begin{definition}\label{BetaFunction}
