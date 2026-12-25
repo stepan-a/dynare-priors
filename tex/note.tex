@@ -899,4 +899,172 @@ which are positive if and only if $\sigma^2<\mu(1-\mu)$.
 
 Again, it is possible to compute the hyper-parameters from the mode and variance, solving a cubic equation.
 
+\section{Weibull distributions}\label{sec:WeibullDistributions}
+
+\begin{definition}\label{WeibullDefinition}
+  A positive real random variable has a Weibull distribution with
+  parameters $\alpha>0$ (shape) and $\beta>0$ (scale) if and only if
+  its probability density function is given by the following equation:
+  \[
+    f(x) = \frac{\alpha}{\beta}\left(\frac{x}{\beta}\right)^{\alpha-1}e^{-\left(\frac{x}{\beta}\right)^{\alpha}}
+  \]
+\end{definition}
+
+We will denote $X\sim \mathcal W(\alpha, \beta)$. In \Dynare\ this
+distribution may be specified as a prior using the
+keyword \verb+WEIBULL_PDF+. The user has to specify the expectation and
+standard deviation of the distribution.
+
+\begin{proposition}\label{WeibullAndExponential}
+  $X\sim \mathcal W(\alpha, \beta)$ if and only if
+  $U = \left(\nicefrac{X}{\beta}\right)^{\alpha}$ has an exponential
+  distribution with unit expectation, $U\sim G(1,1)$. The cumulative
+  distribution function of $X$ is:
+  \[
+    F(x) = 1-e^{-\left(\frac{x}{\beta}\right)^{\alpha}}
+  \]
+\end{proposition}
+
+\begin{proof}[Proof of proposition \ref{WeibullAndExponential}]
+  Let $h(x)=\left(\nicefrac{x}{\beta}\right)^{\alpha}$, which is
+  monotone increasing on the positive real line. If $U\sim G(1,1)$, with
+  density $f_U(u) = e^{-u}$, the density of $X = h^{-1}(U)$ is given by:
+  \[
+    \begin{split}
+      f(x) &= f_U\left(h(x)\right) \times \left|\frac{\mathrm d}{\mathrm dx}h(x)\right|\\
+      &= e^{-\left(\frac{x}{\beta}\right)^{\alpha}}\frac{\alpha}{\beta}\left(\frac{x}{\beta}\right)^{\alpha-1}
+    \end{split}
+  \]
+  which is the density of the Weibull distribution. The converse is
+  obtained by applying the inverse change of variable. Finally:
+  \[
+    F(x) = \mathbb P\left[U\leq h(x)\right] = \int_0^{h(x)}e^{-u}\mathrm du = 1-e^{-h(x)}
+  \]
+\end{proof}
+
+This proposition implies that if $\alpha=1$ the Weibull distribution is
+an exponential distribution with expectation $\beta$, $G(1,\beta)$. If
+$\alpha=2$ we obtain, by comparing the densities, a gamma distribution
+of type I, $G_1\left(2, \nicefrac{2}{\beta^2}\right)$, also known as the
+Rayleigh distribution.\newline
+
+\begin{proposition}\label{WeibullMoments}
+  The expectation and variance of $X\sim \mathcal W(\alpha, \beta)$ are:
+  \[
+    \begin{split}
+      \mu &= \beta\Gamma\left(1+\frac{1}{\alpha}\right)\\
+      \sigma^2 &= \beta^2\left[\Gamma\left(1+\frac{2}{\alpha}\right)-\Gamma\left(1+\frac{1}{\alpha}\right)^2\right]
+    \end{split}
+  \]
+\end{proposition}
+
+\begin{proof}[Proof of proposition \ref{WeibullMoments}]
+  From proposition \ref{WeibullAndExponential} we have
+  $X = \beta U^{\frac{1}{\alpha}}$ with $U\sim G(1,1)$. Hence, for any
+  $r>0$, the raw moment of order $r$ is:
+  \[
+    \begin{split}
+      \mathbb E\left[X^r\right] &= \beta^r\int_0^{\infty}u^{\frac{r}{\alpha}}e^{-u}\mathrm du\\
+      &= \beta^r\Gamma\left(1+\frac{r}{\alpha}\right)
+    \end{split}
+  \]
+  by definition of the gamma function. We obtain the expectation with
+  $r=1$, and the variance by subtracting the square of the expectation
+  from the second order raw moment ($r=2$).
+\end{proof}
+
+Note that, contrary to the inverted gamma distributions, all the
+moments are finite whatever the values of $\alpha$ and $\beta$.
+Consequently the prior variance has to be finite.\newline
+
+The ratio of the variance to the squared expectation does not depend on
+the scale parameter, so that the shape parameter must solve:
+\begin{equation}\label{WeibullShape}
+  \frac{\Gamma\left(1+\frac{2}{\alpha}\right)}{\Gamma\left(1+\frac{1}{\alpha}\right)^2} = 1+\frac{\sigma^2}{\mu^2}
+\end{equation}
+
+\begin{proposition}\label{WeibullUniqueShape}
+  For any $\mu>0$ and $\sigma>0$, equation \eqref{WeibullShape} has a
+  unique solution $\alpha>0$.
+\end{proposition}
+
+\begin{proof}[Proof of proposition \ref{WeibullUniqueShape}]
+  Let $u = \nicefrac{1}{\alpha}$ and define the logarithm of the left hand side as:
+  \[
+    \varphi(u) = \log\Gamma(1+2u)-2\log\Gamma(1+u)
+  \]
+  Its derivative is:
+  \[
+    \varphi'(u) = 2\left[\psi(1+2u)-\psi(1+u)\right]
+  \]
+  where $\psi$, the derivative of $\log\Gamma$, is monotone increasing on
+  the positive real line because $\log\Gamma$ is strictly convex. Hence
+  $\varphi'(u)>0$ for any $u>0$. We have $\varphi(0)=0$ and, since
+  $\psi(x)-\log x\rightarrow 0$ when $x$ goes to infinity,
+  $\varphi'(u)\rightarrow 2\log 2>0$, so
+  that $\varphi(u)$ goes to infinity with $u$. The function $\varphi$ is
+  then a continuous and monotone increasing function from $(0,\infty)$
+  onto $(0,\infty)$, and takes the value
+  $\log\left(1+\nicefrac{\sigma^2}{\mu^2}\right)>0$ exactly once.
+\end{proof}
+
+There is no closed form solution for $\alpha$. \Dynare\ solves the
+logarithm of equation \eqref{WeibullShape} numerically, in the Matlab
+function \verb+weibull_specification.m+, and then computes the scale
+parameter from the expectation:
+\[
+  \beta = \frac{\mu}{\Gamma\left(1+\frac{1}{\alpha}\right)}
+\]
+The proof of proposition \ref{WeibullUniqueShape} shows that the shape
+parameter is a decreasing function of $\nicefrac{\sigma}{\mu}$. Since
+$\alpha=1$ if $\mu=\sigma$, the shape parameter is greater than one if
+and only if $\sigma<\mu$.\newline
+
+\begin{proposition}\label{WeibullMode}
+  The mode of $X\sim \mathcal W(\alpha, \beta)$ is:
+  \[
+    m =
+    \begin{cases}
+      0 &\text{if } \alpha\leq 1\text{,} \\
+      \beta\left(\frac{\alpha-1}{\alpha}\right)^{\frac{1}{\alpha}} &\text{otherwise.}
+    \end{cases}
+  \]
+\end{proposition}
+
+\begin{proof}[Proof of proposition \ref{WeibullMode}]
+  We have:
+  \[
+    \frac{\mathrm d}{\mathrm dx}f(x) = \frac{f(x)}{x}\left\{(\alpha-1)-\alpha\left(\frac{x}{\beta}\right)^{\alpha}\right\}
+  \]
+  If $\alpha\leq 1$ this derivative is negative for any $x>0$, the
+  density is monotone decreasing and the mode is zero (with a vertical
+  asymptote if $\alpha<1$, while the density is equal to
+  $\nicefrac{1}{\beta}$ at zero if $\alpha=1$). If $\alpha>1$, the
+  derivative is non negative if and only if:
+  \[
+    \left(\frac{x}{\beta}\right)^{\alpha} \leq \frac{\alpha-1}{\alpha}
+  \]
+  or equivalently $x\leq m$.
+\end{proof}
+
+Again one can define the prior using the mode and the variance. Assuming
+that $\alpha>1$, and substituting the expression for the mode in the
+expression for $\sigma^2$, we obtain:
+\[
+  \frac{\sigma^2}{m^2} = \left(\frac{\alpha}{\alpha-1}\right)^{\frac{2}{\alpha}}\left[\Gamma\left(1+\frac{2}{\alpha}\right)-\Gamma\left(1+\frac{1}{\alpha}\right)^2\right]
+\]
+This equation can be solved numerically for $\alpha$, and we then have
+$\beta = m\left(\frac{\alpha}{\alpha-1}\right)^{\frac{1}{\alpha}}$.\newline
+
+As for the gamma distribution (see section
+\ref{subsec:ShiftedGammaDistribution}), the user has the possibility to
+shift the support of the distribution. With a lower bound
+$\delta\in\mathbb R$ the density is, for any $x\geq\delta$:
+\[
+  f(x) = \frac{\alpha}{\beta}\left(\frac{x-\delta}{\beta}\right)^{\alpha-1}e^{-\left(\frac{x-\delta}{\beta}\right)^{\alpha}}
+\]
+The expectation and the mode are shifted by $\delta$, while the variance
+is unchanged. The hyperparameters are then obtained by replacing $\mu$ by
+$\mu-\delta$ in the previous formulas.
+
 \end{document}
