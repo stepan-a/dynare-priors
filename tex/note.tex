@@ -1067,4 +1067,287 @@ The expectation and the mode are shifted by $\delta$, while the variance
 is unchanged. The hyperparameters are then obtained by replacing $\mu$ by
 $\mu-\delta$ in the previous formulas.
 
+\section{Normal distributions}\label{sec:NormalDistributions}
+
+\begin{definition}\label{NormalDefinition}
+  A real random variable has a normal distribution with parameters
+  $\mu\in\mathbb R$ and $\sigma>0$ if and only if its probability density
+  function is given by the following equation:
+  \[
+    f(x) = \frac{1}{\sigma}\phi\left(\frac{x-\mu}{\sigma}\right)
+    \quad\text{with}\quad
+    \phi(z) = \frac{1}{\sqrt{2\pi}}e^{-\frac{z^2}{2}}
+  \]
+\end{definition}
+
+We will denote $X\sim \mathcal N(\mu, \sigma^2)$, and
+$\Phi(z) = \int_{-\infty}^z\phi(u)\mathrm du$ the cumulative distribution
+function of the standard normal distribution, $\mathcal N(0,1)$. In
+\Dynare\ this distribution may be specified as a prior using the keyword
+\verb+NORMAL_PDF+.\newline
+
+The constant of integration is related to the gamma function. With the
+change of variable $u=z^2$ we have:
+\[
+  \int_{-\infty}^{\infty}e^{-\frac{z^2}{2}}\mathrm dz
+  = 2\int_{0}^{\infty}e^{-\frac{z^2}{2}}\mathrm dz
+  = \int_{0}^{\infty}u^{\frac{1}{2}-1}e^{-\frac{u}{2}}\mathrm du
+  = \mathcal C\left(\frac{1}{2},2\right) = \sqrt{2\pi}
+\]
+The same change of variable shows that if $Z\sim\mathcal N(0,1)$ then
+$Z^2\sim G\left(\frac{1}{2},2\right)$, a chi-squared distribution with one
+degree of freedom.\newline
+
+\begin{proposition}\label{NormalMoments}
+  If $X\sim \mathcal N(\mu, \sigma^2)$, then the expectation, the median and
+  the mode of $X$ are equal to $\mu$, and its variance is $\sigma^2$.
+\end{proposition}
+
+\begin{proof}[Proof of proposition \ref{NormalMoments}]
+  Let $Z=\nicefrac{(X-\mu)}{\sigma}\sim\mathcal N(0,1)$. The density $\phi$ is
+  symmetric around zero, so that $\mathbb E[Z]=0$ and the median of $Z$ is
+  zero, and has a unique maximum at zero. From the moments of the
+  chi-squared distribution with one degree of freedom, we have
+  $\mathbb V[Z]=\mathbb E[Z^2]=1$. The results follow from $X=\mu+\sigma Z$.
+\end{proof}
+
+The hyperparameters are then directly the expectation and the standard
+deviation provided by the user, there is no system of equations to solve.
+
+\subsection{Truncated normal distribution}\label{subsec:TruncatedNormalDistribution}
+The support of the normal distribution is the real line. In \Dynare\ the
+user has the possibility to truncate this support, by providing a lower
+bound $a$ and an upper bound $b$ (the third and fourth parameters of the
+prior, whose default values are $-\infty$ and $\infty$). For instance, the
+following line in the estimated params block restricts the parameter to
+the interval $[0,1]$:
+\begin{verbatim}
+  rho, NORMAL_PDF, 0.8, 0.2, 0, 1;
+\end{verbatim}
+Unlike what is done for the gamma, inverted gamma and Weibull
+distributions, the bounds do not shift the distribution: a part of the
+support is removed, and the shape of the density is left unchanged on the
+remaining part.
+
+\begin{definition}\label{TruncatedNormalDefinition}
+  Let $X\sim\mathcal N(\mu,\sigma^2)$ and $-\infty\leq a<b\leq\infty$. The
+  distribution of $X$ conditional on $a\leq X\leq b$ is a truncated normal
+  distribution, denoted $\mathcal N_{[a,b]}(\mu,\sigma^2)$.
+\end{definition}
+
+In the sequel we note:
+\[
+  z_a = \frac{a-\mu}{\sigma}\text{,}\quad z_b = \frac{b-\mu}{\sigma}
+  \quad\text{and}\quad
+  P = \Phi(z_b)-\Phi(z_a)
+\]
+where $P>0$ is the probability of the interval $[a,b]$ under the
+untruncated distribution.
+
+\begin{proposition}\label{TruncatedNormalDensity}
+  Let $Y\sim\mathcal N_{[a,b]}(\mu,\sigma^2)$. The density and cumulative
+  distribution functions of $Y$ are, for any $y\in[a,b]$:
+  \[
+    f(y) = \frac{1}{\sigma P}\phi\left(\frac{y-\mu}{\sigma}\right)
+    \quad\text{and}\quad
+    F(y) = \frac{\Phi\left(\frac{y-\mu}{\sigma}\right)-\Phi(z_a)}{P}
+  \]
+  The density is zero outside of $[a,b]$.
+\end{proposition}
+
+\begin{proof}[Proof of proposition \ref{TruncatedNormalDensity}]
+  By definition of a conditional probability we have, for any $y\in[a,b]$:
+  \[
+    F(y) = \mathbb P\left[X\leq y|a\leq X\leq b\right] = \frac{\mathbb P\left[a\leq X\leq y\right]}{\mathbb P\left[a\leq X\leq b\right]}
+  \]
+  which gives the cumulative distribution function, and the density by
+  differentiation.
+\end{proof}
+
+\begin{remark}
+  The constant $P$ does not depend on the estimated parameter. Omitting it
+  would affect neither the posterior mode nor the posterior distribution,
+  but the prior density would integrate to $P<1$ and the logged marginal
+  density of the data would be underestimated by $-\log P$. The
+  normalization is thus necessary to compare models.
+\end{remark}
+
+\begin{proposition}\label{TruncatedNormalMoments}
+  The expectation and variance of $Y\sim\mathcal N_{[a,b]}(\mu,\sigma^2)$ are:
+  \[
+    \begin{split}
+      \mu_{\star} &= \mu + \sigma\frac{\phi(z_a)-\phi(z_b)}{P}\\
+      \sigma_{\star}^2 &= \sigma^2\left[1+\frac{z_a\phi(z_a)-z_b\phi(z_b)}{P}-\left(\frac{\phi(z_a)-\phi(z_b)}{P}\right)^2\right]
+    \end{split}
+  \]
+  where $\phi(z)$ and $z\phi(z)$ are equal to zero if $z=\pm\infty$.
+\end{proposition}
+
+\begin{proof}[Proof of proposition \ref{TruncatedNormalMoments}]
+  Let $Z=\nicefrac{(Y-\mu)}{\sigma}$, whose density is
+  $\nicefrac{\phi(z)}{P}$ on $[z_a,z_b]$. Since $\phi'(z)=-z\phi(z)$, we
+  have:
+  \[
+    \mathbb E[Z] = \frac{1}{P}\int_{z_a}^{z_b}z\phi(z)\mathrm dz = \frac{\phi(z_a)-\phi(z_b)}{P}
+  \]
+  and, integrating by parts:
+  \[
+    \begin{split}
+      \mathbb E\left[Z^2\right] &= -\frac{1}{P}\int_{z_a}^{z_b}z\phi'(z)\mathrm dz\\
+      &= \frac{1}{P}\left(z_a\phi(z_a)-z_b\phi(z_b)+\int_{z_a}^{z_b}\phi(z)\mathrm dz\right)\\
+      &= 1+\frac{z_a\phi(z_a)-z_b\phi(z_b)}{P}
+    \end{split}
+  \]
+  The results follow from $\mu_{\star}=\mu+\sigma\mathbb E[Z]$ and
+  $\sigma_{\star}^2=\sigma^2\left(\mathbb E[Z^2]-\mathbb E[Z]^2\right)$.
+\end{proof}
+
+The expectation is greater (smaller) than $\mu$ if the closest bound to
+$\mu$ is the lower (upper) bound, and equal to $\mu$ if the truncation is
+symmetric around $\mu$.
+
+\begin{proposition}\label{TruncatedNormalVariance}
+  If at least one of the bounds is finite, then $\sigma_{\star}<\sigma$.
+\end{proposition}
+
+\begin{proof}[Proof of proposition \ref{TruncatedNormalVariance}]
+  Let $e = \mathbb E[Z] = \nicefrac{(\phi(z_a)-\phi(z_b))}{P}$. The variance
+  given in proposition \ref{TruncatedNormalMoments} can be written as:
+  \[
+    \frac{\sigma_{\star}^2}{\sigma^2} = 1 - \frac{(e-z_a)\phi(z_a)+(z_b-e)\phi(z_b)}{P}
+  \]
+  Because $Z$ takes its values in $[z_a,z_b]$ we have $z_a<e<z_b$. The two
+  terms of the numerator are then non negative, and the term associated to
+  a finite bound is positive.
+\end{proof}
+
+\begin{remark}
+  In \Dynare\ the expectation and standard deviation declared by the user
+  are the hyperparameters $\mu$ and $\sigma$, \emph{i.e.} the moments of the
+  \emph{untruncated} distribution, not the moments of the prior. This is
+  different from the other distributions, for which the declared moments
+  are the moments of the prior. The prior moments reported by \Dynare\ are
+  $\mu_{\star}$ and $\sigma_{\star}$, which can be compared with the
+  posterior moments. They are computed in the Matlab function
+  \verb+truncated_normal_moments.m+.
+\end{remark}
+
+If the distribution is only truncated from below ($b=\infty$), we have:
+\[
+  \begin{split}
+    \mu_{\star} &= \mu + \sigma\lambda\\
+    \sigma_{\star}^2 &= \sigma^2\left[1-\lambda(\lambda-z_a)\right]
+  \end{split}
+  \quad\text{with}\quad
+  \lambda = \frac{\phi(z_a)}{1-\Phi(z_a)}
+\]
+If moreover $a=\mu$, we obtain the half-normal distribution, for which
+$\lambda=\sqrt{\nicefrac{2}{\pi}}$:
+\[
+  \begin{split}
+    \mu_{\star} &= \mu + \sigma\sqrt{\frac{2}{\pi}} \approx \mu + 0.798\sigma\\
+    \sigma_{\star} &= \sigma\sqrt{1-\frac{2}{\pi}} \approx 0.603\sigma
+  \end{split}
+\]
+The moments of the prior may then be quite different from the declared
+moments. If both bounds are finite, the truncated normal distribution
+converges to the uniform distribution on $[a,b]$ when $\sigma$ goes to
+infinity.\newline
+
+\begin{proposition}\label{TruncatedNormalMode}
+  The mode of $Y\sim\mathcal N_{[a,b]}(\mu,\sigma^2)$ is:
+  \[
+    m =
+    \begin{cases}
+      a &\text{if } \mu<a\text{,} \\
+      \mu &\text{if } a\leq\mu\leq b\text{,} \\
+      b &\text{if } \mu>b\text{.}
+    \end{cases}
+  \]
+\end{proposition}
+
+\begin{proof}[Proof of proposition \ref{TruncatedNormalMode}]
+  On $[a,b]$ the density is proportional to the density of the normal
+  distribution, which is monotone increasing before $\mu$ and monotone
+  decreasing after $\mu$.
+\end{proof}
+
+\begin{proposition}\label{TruncatedNormalQuantile}
+  For any $p\in(0,1)$, the quantile of order $p$ of
+  $Y\sim\mathcal N_{[a,b]}(\mu,\sigma^2)$ is:
+  \[
+    F^{-1}(p) = \mu + \sigma\Phi^{-1}\left(\Phi(z_a)+pP\right)
+  \]
+  If $U$ is uniformly distributed on $(0,1)$, then
+  $F^{-1}(U)\sim\mathcal N_{[a,b]}(\mu,\sigma^2)$.
+\end{proposition}
+
+\begin{proof}[Proof of proposition \ref{TruncatedNormalQuantile}]
+  The quantile is obtained by inverting the cumulative distribution
+  function given in proposition \ref{TruncatedNormalDensity}. For the second
+  part, we have:
+  \[
+    \mathbb P\left[F^{-1}(U)\leq y\right]=\mathbb P\left[U\leq F(y)\right]=F(y)
+  \]
+\end{proof}
+
+We obtain the median with $p=\nicefrac{1}{2}$. \Dynare\ uses the second
+part of the proposition to draw from the prior. Contrary to a rejection
+approach, where draws from $\mathcal N(\mu,\sigma^2)$ are discarded until one
+of them belongs to $[a,b]$, the cost does not depend on $P$.
+
+\begin{remark}
+  These formulas are inaccurate if the interval is far in the upper tail of
+  the untruncated distribution, because $\Phi(z_a)$ and $\Phi(z_b)$ are then
+  both rounded to one. In this case (if $z_a>0$) \Dynare\ uses the symmetry of
+  the normal distribution, $P = \Phi(-z_a)-\Phi(-z_b)$, to work in the lower
+  tail where the probabilities are accurately computed.
+\end{remark}
+
+One may prefer to define the prior with its own moments, $\mu_{\star}$ and
+$\sigma_{\star}$. This requires to solve numerically the two equations given
+in proposition \ref{TruncatedNormalMoments} for $\mu$ and $\sigma$. \Dynare\
+does not provide a function for this, but the fields of the estimated params
+block can be any expression, including calls to Matlab functions
+returning a scalar. This is already how one can specify a prior from its mode
+and standard deviation, by calling the function
+\verb+mode_and_variance_to_mean.m+ provided by \Dynare, which returns the
+expectation. For instance, for a gamma prior (the last argument, 1, selects
+this distribution) with mode 1.5 and standard deviation 0.25:
+\begin{verbatim}
+  eta, GAMMA_PDF, mode_and_variance_to_mean(1.5, 0.25^2, 1), 0.25;
+\end{verbatim}
+In the same way, the user can write a function returning $\mu$ or $\sigma$
+given $\mu_{\star}$, $\sigma_{\star}$ and the bounds:
+\begin{verbatim}
+function p = truncated_normal_param(m, s, a, b, i)
+% Returns mu (i=1) or sigma (i=2) given the mean m and
+% standard deviation s of the normal truncated to [a,b].
+options = optimset('TolX', 1e-10, 'TolFun', 1e-16, ...
+                   'MaxIter', 5000, 'MaxFunEvals', 5000);
+[x, d] = fminsearch(@(x) distance(x, m, s, a, b), ...
+                    [m, log(s)], options);
+if d>1e-12
+    error('No solution for these moments.')
+end
+p = [x(1), exp(x(2))];
+p = p(i);
+
+function d = distance(x, m, s, a, b)
+[mt, st] = truncated_normal_moments(a, b, x(1), exp(x(2)));
+d = ((mt-m)/s)^2 + (st/s-1)^2;
+\end{verbatim}
+A prior on $[0,1]$ with expectation 0.8 and standard deviation 0.1 is then
+obtained with ($\mu\approx 0.810$ and $\sigma\approx 0.110$):
+\begin{verbatim}
+  rho, NORMAL_PDF, truncated_normal_param(0.8, 0.1, 0, 1, 1),
+                   truncated_normal_param(0.8, 0.1, 0, 1, 2),
+                   0, 1;
+\end{verbatim}
+Note that a solution does not always exist. For
+instance, if the distribution is only truncated from below we must have
+$\sigma_{\star}<\mu_{\star}-a$, because the density of the truncated normal
+distribution is log-concave. The limit case,
+$\sigma_{\star}=\mu_{\star}-a$, is the (shifted) exponential distribution.
+
 \end{document}
