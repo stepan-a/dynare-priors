@@ -684,14 +684,14 @@ gaussian noise, the Normal (for the parameters) – Inverse Gamma
 not true for DSGE models, there is no computational advantage in
 choosing the inverse gamma prior.
 
-\subsection{Beta distributions}\label{sec:BetaDistributions}
+\section{Beta distributions}\label{sec:BetaDistributions}
 
 \begin{definition}\label{BetaFunction}
   The beta function is defined as follows:
   \[
     B(\alpha, \beta) = \int_0^1 x^{\alpha-1}(1-x)^{\beta-1}\mathrm dx
   \]
-  with $(\alpha,\beta)\in\mathbb R_+^2$.
+  with $\alpha>0$ and $\beta>0$.
 \end{definition}
 
 \begin{proposition}\label{BetaAndGammaFunctions}
@@ -732,13 +732,13 @@ choosing the inverse gamma prior.
   \]
   and its determinant:
   \[
-    \left|J_{\varphi}(z,t)\right| = -tz-z(1-t) = -z
+    \det J_{\varphi}(z,t) = -tz-z(1-t) = -z
   \]
   So that we have:
   \[
     \begin{split}
       \Gamma(\alpha)\Gamma(\beta) &= \int_{0}^{\infty}\int_{0}^{1}  \ e^{-z} (tz)^{\alpha-1}\left((1-t)z\right)^{\beta-1}z\mathrm dt\mathrm dz \\
-      &= \int_{0}^{\infty} \ e^{-z} z^{\alpha+\beta-1}\mathrm dz \int_{0}^{1} t^{\alpha}(1-t)^{\beta}\mathrm dt\\
+      &= \int_{0}^{\infty} \ e^{-z} z^{\alpha+\beta-1}\mathrm dz \int_{0}^{1} t^{\alpha-1}(1-t)^{\beta-1}\mathrm dt\\
       &= \Gamma(\alpha+\beta)B(\alpha,\beta)
     \end{split}
   \]
@@ -746,8 +746,8 @@ choosing the inverse gamma prior.
 
 \begin{proposition}\label{BetaDensity}
   Let $X\sim G(\alpha, \gamma)$ and $Y\sim G(\beta, \gamma)$ be two independent
-  random variables.The random variable $Z = \nicefrac{X}{X+Y}$ is said
-  to be beta distributed, $Z\sim \mathcal B(\alpha,\beta)$,and its
+  random variables. The random variable $Z = \nicefrac{X}{X+Y}$ is said
+  to be beta distributed, $Z\sim \mathcal B(\alpha,\beta)$, and its
   density function is given by:
   \[
     f(z)=B(\alpha,\beta)^{-1}z^{\alpha-1}(1-z)^{\beta-1}
@@ -760,9 +760,9 @@ choosing the inverse gamma prior.
   independent. The joint density of $(X,Y)$ is given by:
   \[
     \begin{split}
-      f_{X,Y}(x,y) &= \frac{\gamma^{\alpha}}{\Gamma(\alpha)}x^{\alpha-1}e^{-\gamma x} \times \frac{\gamma^{\beta}}{\Gamma(\beta)}y^{\beta-1}e^{-\gamma y}\\
-      &= \frac{\gamma^{\alpha+\beta}}{\Gamma(\alpha)\Gamma(\beta)}e^{-\gamma (x+y)}x^{\alpha-1}y^{\beta-1}\\
-      &= \frac{\gamma^{\alpha+\beta}}{\Gamma(\alpha+\beta)}e^{-\gamma (x+y)}B(\alpha,\beta)^{-1}x^{\alpha-1}y^{\beta-1}
+      f_{X,Y}(x,y) &= \frac{1}{\Gamma(\alpha)\gamma^{\alpha}}x^{\alpha-1}e^{-\frac{x}{\gamma}} \times \frac{1}{\Gamma(\beta)\gamma^{\beta}}y^{\beta-1}e^{-\frac{y}{\gamma}}\\
+      &= \frac{1}{\Gamma(\alpha)\Gamma(\beta)\gamma^{\alpha+\beta}}e^{-\frac{x+y}{\gamma}}x^{\alpha-1}y^{\beta-1}\\
+      &= \frac{1}{\Gamma(\alpha+\beta)\gamma^{\alpha+\beta}}e^{-\frac{x+y}{\gamma}}B(\alpha,\beta)^{-1}x^{\alpha-1}y^{\beta-1}
     \end{split}
   \]
   because $X$ and $Y$ are independent random variables, and using proposition \ref{BetaAndGammaFunctions}. By
@@ -788,7 +788,7 @@ choosing the inverse gamma prior.
   $(X, Y)$. The jacobian matrix associated to the change of variables
   function $\varphi^{-1}$ is given by:
   \[
-    J_{\varphi^{-1}}(x,y) =
+    J_{\varphi^{-1}}(s,z) =
     \begin{pmatrix}
       z & s \\
       1-z & -s
@@ -796,18 +796,18 @@ choosing the inverse gamma prior.
   \]
   and its determinant is:
   \[
-    \left|J_{\varphi^{-1}}(s,z)\right| = -zs-s(1-z) = -s
+    \det J_{\varphi^{-1}}(s,z) = -zs-s(1-z) = -s
   \]
   Hence the joint density of $(S,Z)$ is
   \[
     \begin{split}
-      f_{S,Z}(s,z) &= \frac{\gamma^{\alpha+\beta}}{\Gamma(\alpha+\beta)}e^{-\gamma s}B(\alpha,\beta)^{-1}(sz)^{\alpha-1}(s(1-z))^{\beta-1}s\\
-      &= \frac{\gamma^{\alpha+\beta}}{\Gamma(\alpha+\beta)}e^{-\gamma s}s^{\alpha+\beta-1}B(\alpha,\beta)^{-1}z^{\alpha-1}(1-z)^{\beta-1}
+      f_{S,Z}(s,z) &= \frac{1}{\Gamma(\alpha+\beta)\gamma^{\alpha+\beta}}e^{-\frac{s}{\gamma}}B(\alpha,\beta)^{-1}(sz)^{\alpha-1}(s(1-z))^{\beta-1}s\\
+      &= \frac{1}{\Gamma(\alpha+\beta)\gamma^{\alpha+\beta}}e^{-\frac{s}{\gamma}}s^{\alpha+\beta-1}B(\alpha,\beta)^{-1}z^{\alpha-1}(1-z)^{\beta-1}
     \end{split}
   \]
   Noting that this joint density is separable with respect to  $s$ and $z$, we have the marginal densities for $S$ and $Z$:
   \[
-    f_S(s) = \frac{\gamma^{\alpha+\beta}}{\Gamma(\alpha+\beta)}e^{-\gamma s}s^{\alpha+\beta-1}
+    f_S(s) = \frac{1}{\Gamma(\alpha+\beta)\gamma^{\alpha+\beta}}e^{-\frac{s}{\gamma}}s^{\alpha+\beta-1}
   \]
   and
   \[
@@ -815,7 +815,7 @@ choosing the inverse gamma prior.
   \]
   We recognise $f_S(s)$ as the density of a gamma random variable with
   shape parameter $\alpha+\beta$ and scale parameter $\gamma$,
-  $S\sim \Gamma(\alpha+\beta,\gamma)$. The remaining terms correspond
+  $S\sim G(\alpha+\beta,\gamma)$. The remaining terms correspond
   to the density of the beta distribution.
 \end{proof}
 
@@ -860,10 +860,11 @@ choosing the inverse gamma prior.
 We can deduce the hyperparameters, $\alpha$ and $\beta$, of the beta distribution from these two moments. We have:
 \[
   \begin{split}
-    \alpha &=  (1-\mu)\left(\frac{\mu}{\sigma}\right)^2 - \mu^2\\
+    \alpha &=  (1-\mu)\left(\frac{\mu}{\sigma}\right)^2 - \mu\\
     \beta  &= \left(\frac{(1-\mu)\mu}{\sigma^2}-1\right)(1-\mu)
   \end{split}
 \]
+which are positive if and only if $\sigma^2<\mu(1-\mu)$.
 
 \begin{proposition}\label{BetaMode}
   If the hyper-parameters $\alpha>1$ and $\beta>1$ the mode of the beta distribution is unique and given by:
@@ -885,12 +886,12 @@ We can deduce the hyperparameters, $\alpha$ and $\beta$, of the beta distributio
 \begin{proof}[Proof of proposition \ref{BetaMode}]
   We focus in the case where we have a unique interior mode (other cases are obvious), i.e. $\alpha>1$ and $\beta>1$. We have:
   \[
-    \frac{\mathrm d}{\mathrm dz} f(z) \propto z^{\alpha-1}(1-z)^{\beta-1}\left[\frac{\alpha-1}{z}-\frac{\beta-1}{1-a}\right]
+    \frac{\mathrm d}{\mathrm dz} f(z) \propto z^{\alpha-1}(1-z)^{\beta-1}\left[\frac{\alpha-1}{z}-\frac{\beta-1}{1-z}\right]
   \]
   This derivative is zero if and only if the term between bracket is zero, i.e.
   \[
     \begin{split}
-      \frac{z}{1-\alpha} &= \frac{1-z}{\beta-1} \\
+      \frac{z}{\alpha-1} &= \frac{1-z}{\beta-1} \\
       \Leftrightarrow z &= \frac{\alpha-1}{\alpha+\beta-2}
     \end{split}
   \]
