@@ -15,3 +15,10 @@ deviation, mode, quantiles), and get the values to declare in the
 
 `web/priors.js`, `web/priors.css` and `web/priors.json` are also used, as a
 submodule, by the notes published on https://stephane-adjemian.fr.
+
+## License
+
+Everything in this repository is in the public domain
+([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), see `LICENSE`).
+Pyodide, which `make` downloads and which is not part of the repository, has its
+own license (MPL 2.0).
