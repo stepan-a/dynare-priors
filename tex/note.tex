@@ -312,15 +312,15 @@ where $X\sim G_2(\nu, s)$. From proposition \ref{GammaDistribution:type2:moments
 \begin{definition}
   Let $X$ be a gamma distributed random variable with shape parameter
   $\alpha>0$ and scale parameter $\beta>0$. Then $Z = X^{-1}$ has an
-  inverted gamma inverted distribution, $Z\sim IG(\alpha, \beta)$.
+  inverted gamma distribution, $Z\sim IG(\alpha, \beta)$.
 \end{definition}
 
 \begin{proposition}\label{InvertedGammaDensity}
   The density of the continuous random variable $Z\sim IG(\alpha,\beta)$ is:
   \[
-    f(z) = \mathcal C (\alpha, \beta)^{-1}x^{-\alpha-1}e^{-\frac{1}{\beta z}}
+    f(z) = \mathcal C (\alpha, \beta)^{-1}z^{-\alpha-1}e^{-\frac{1}{\beta z}}
   \]
-  where $\mathcal (\alpha, \beta) = \Gamma(\alpha)\beta^{\alpha}$ is the constant of integration.
+  where $\mathcal C(\alpha, \beta) = \Gamma(\alpha)\beta^{\alpha}$ is the constant of integration.
 \end{proposition}
 
 \begin{proof}[Proof of proposition \ref{InvertedGammaDensity}]
@@ -341,14 +341,14 @@ where $X\sim G_2(\nu, s)$. From proposition \ref{GammaDistribution:type2:moments
   The expectation and variance of the continuous random variable $Z\sim IG(\alpha,\beta)$ are:
   \[
     \begin{split}
-      \mu &= \frac{1}{\beta(\alpha-1)}\\
+      \mu &= \frac{1}{\beta(\alpha-1)} \quad\text{for any }\alpha>1\\
       \sigma^2 &= \frac{1}{\beta^2(\alpha-1)^2(\alpha-2)} \quad\text{for any }\alpha>2
     \end{split}
   \]
 \end{proposition}
 
-Note that the variance is not defined for $\alpha<2$, when equality
-holds the variance is infinite.\newline
+Note that the expectation is infinite if $\alpha\leq 1$ (the variance is then not
+defined), and that the variance is infinite if $1<\alpha\leq 2$.\newline
 
 \begin{proof}[Proof of proposition \ref{InvertedGammaMoments}]
   By definition of the probability density function of an Inverted Gamma distribution, we have:
@@ -393,7 +393,7 @@ for the shape and scale parameters:
   \end{split}
 \end{equation}
 
-This distribution is not implemented in \Dynare, but two special cases presented in the next sub-section are implemented.\newline
+This distribution is not implemented in \Dynare, but the inverted gamma distributions of types I and II, presented in the next sub-section, are implemented.\newline
 
 \begin{proposition}\label{InvertedGammaMode}
   The mode of $Z\sim IG(\alpha,\beta)$ is strictly positive and smaller than the expectation:
@@ -455,28 +455,28 @@ and by substitution in the first equation:
 \end{definition}
 
 \begin{proposition}\label{InvertedGamma2Density}
-  The probability density function function of $Y\sim IG_2(\nu, s)$ is:
+  The probability density function of $Y\sim IG_2(\nu, s)$ is:
   \[
     f(y) = \mathcal C\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1}y^{-\frac{\nu}{2}-1}e^{-\frac{s}{2 y}}
   \]
 \end{proposition}
 
 \begin{proof}[Proof of proposition \ref{InvertedGamma2Density}]
-  Direct from proposition \ref{InvertedGammaDensity} with $\alpha=\nicefrac{\nu}{2}$ and $\beta=\nicefrac{s}{2}$.
+  Direct from proposition \ref{InvertedGammaDensity} with $\alpha=\nicefrac{\nu}{2}$ and $\beta=\nicefrac{2}{s}$.
 \end{proof}
 
 \begin{proposition}\label{InvertedGamma2Moments}
   The expectation and variance of $Y\sim IG_2(\nu, s)$ are:
   \[
     \begin{split}
-      \mu &= \frac{s}{\nu-2}\\
-      \sigma^2 &= \frac{2\mu^2}{\nu-4}
+      \mu &= \frac{s}{\nu-2} \quad\text{for any }\nu>2\\
+      \sigma^2 &= \frac{2\mu^2}{\nu-4} \quad\text{for any }\nu>4
     \end{split}
   \]
 \end{proposition}
 
 \begin{proof}[Proof of proposition \ref{InvertedGamma2Moments}]
-  Direct from proposition \ref{InvertedGammaMoments} with $\alpha=\nicefrac{\nu}{2}$ and $\beta=\nicefrac{s}{2}$.
+  Direct from proposition \ref{InvertedGammaMoments} with $\alpha=\nicefrac{\nu}{2}$ and $\beta=\nicefrac{2}{s}$.
 \end{proof}
 
 The inverted gamma distribution of type II is implemented in \Dynare\ as a prior, using the
@@ -497,7 +497,7 @@ shape and scale parameters. If the prior distribution is defined by its first an
 second moments, this difference does not matter.\newline
 
 \begin{proposition}\label{InvertedGamma2Mode}
-  The mode of $Y\sim IG_2(\nu, s)$ are:
+  The mode of $Y\sim IG_2(\nu, s)$ is:
   \[
     m = \frac{s}{\nu+2}
   \]
@@ -505,8 +505,8 @@ second moments, this difference does not matter.\newline
 
 Note that the mode is strictly positive and smaller than the expectation.
 
-\begin{proof}[Proof of proposition \ref{InvertedGamma2Moments}]
-  Direct from proposition \ref{InvertedGammaMode} with $\alpha=\nicefrac{\nu}{2}$ and $\beta=\nicefrac{s}{2}$.
+\begin{proof}[Proof of proposition \ref{InvertedGamma2Mode}]
+  Direct from proposition \ref{InvertedGammaMode} with $\alpha=\nicefrac{\nu}{2}$ and $\beta=\nicefrac{2}{s}$.
 \end{proof}
 
 One can define the prior using the mode and the variance (or alternatively the
@@ -519,7 +519,7 @@ for $\sigma^2$ and rearranging we obtain the following cubic equation for $\nu$:
 where $\delta = 2\left(\nicefrac{m}{\sigma}\right)^2$.
 
 \begin{proposition}\label{InvertedGamma2SolveCubic}
-  The cubic equation \eqref{InvertedGamma2Cubic} has only one real solution greater than four.
+  For any $\delta>0$, the cubic equation \eqref{InvertedGamma2Cubic} has only one real solution greater than four.
 \end{proposition}
 
 Let $\nu^{\star}(\delta)$ be the pertinent root of $\varphi$. We then have $s^{\star} = m(\nu^{\star}(\delta)+2)$ by inverting
@@ -538,7 +538,7 @@ the mode formula given in proposition \ref{InvertedGamma2Mode}.
   \]
   Note that, since the coefficient associated to $\nu^2$ in
   $\varphi_{\delta}'(\nu)$ is equal to 3, $\varphi_{\delta}'(\nu)$ is
-  negative if and only if $\nu$ is betwween the two roots.  Let
+  negative if and only if $\nu$ is between the two roots.  Let
   $\tilde\nu(\delta) = \frac{8}{3}+\frac{\delta}{3}$ be the root of
   $\varphi_{\delta}''(\nu)$, we must have:
   \[
@@ -546,13 +546,14 @@ the mode formula given in proposition \ref{InvertedGamma2Mode}.
   \]
   for any admissible value of $\delta$. As a consequence we have $\varphi_{\delta}'(\tilde\nu(\delta))<0$, and because:
   \[
-    \varphi_{\delta}(\tilde\nu(\delta)) = -(8+\delta)\frac{68\delta+\delta^2}{27}-\frac{16}{27}-\frac{56}{27}\delta <0 \quad \forall \delta
+    \varphi_{\delta}(\tilde\nu(\delta)) = -(8+\delta)\frac{68\delta+2\delta^2}{27}-\frac{16}{27}-\frac{56}{27}\delta <0 \quad \forall \delta\geq 0
   \]
   we necessarily have $\varphi_{\delta}(\bar\nu_2(\delta))<0$. Knowing
   that $\varphi_{\delta}(\nu)$ is monotone increasing in
   $[\bar\nu_2(\delta), \infty)$ and
-  $\varphi_{\delta}(4) = -36\delta \leq 0$, the biggest root of the
-  third order polynomial has to be greater than four.
+  $\varphi_{\delta}(4) = -36\delta < 0$, the biggest root of the
+  third order polynomial has to be greater than four. In the limit case
+  $\delta=0$ (infinite variance) this root is equal to four.
 \end{proof}
 
 In practice we instead usually define the priors over standard
@@ -566,7 +567,7 @@ following definition.\newline
 \end{definition}
 
 \begin{proposition}\label{InvertedGamma1Density}
-  The probability density function function of $Y\sim IG_1(\nu, s)$ is:
+  The probability density function of $Y\sim IG_1(\nu, s)$ is:
   \[
     f(y) = \widetilde{\mathcal C}\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1}y^{-\nu-1}e^{-\frac{s}{2 y^2}}
   \]
@@ -590,8 +591,8 @@ following definition.\newline
   The expectation and variance of $Y\sim IG_1(\nu, s)$ are:
   \[
     \begin{split}
-      \mu &= \sqrt{\frac{s}{2}}\frac{\Gamma\left(\frac{\nu-1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)}\\
-      \sigma^2 &= \frac{s}{\nu-2}-\mu^2
+      \mu &= \sqrt{\frac{s}{2}}\frac{\Gamma\left(\frac{\nu-1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)} \quad\text{for any }\nu>1\\
+      \sigma^2 &= \frac{s}{\nu-2}-\mu^2 \quad\text{for any }\nu>2
     \end{split}
   \]
 \end{proposition}
@@ -612,8 +613,8 @@ following definition.\newline
     \begin{split}
       \mathbb E \left[Y^2\right] &= \widetilde{\mathcal C}\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1} \int_0^{\infty}y^2y^{-\nu-1}e^{-\frac{s}{2y^2}}\mathrm dy\\
       &= \widetilde{\mathcal C}\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1} \int_0^{\infty}y^{-\nu+1}e^{-\frac{s}{2y^2}}\mathrm dy\\
-      &= \widetilde{\mathcal C}\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1}\frac{1}{2} \int_0^{\infty}x^{-\frac{\nu}{2}-2}e^{-\frac{s}{2}x}\mathrm dx\\
-      &= \mathcal C\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1} \int_0^{\infty}x^{-\frac{\nu}{2}-2}e^{-\frac{s}{2}x}\mathrm dx\\
+      &= \widetilde{\mathcal C}\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1}\frac{1}{2} \int_0^{\infty}x^{\frac{\nu}{2}-2}e^{-\frac{s}{2}x}\mathrm dx\\
+      &= \mathcal C\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1} \int_0^{\infty}x^{\frac{\nu}{2}-2}e^{-\frac{s}{2}x}\mathrm dx\\
       &= \frac{\Gamma\left(\frac{\nu}{2}-1\right)\left(\frac{2}{s}\right)^{\frac{\nu}{2}-1}}{\Gamma\left(\frac{\nu}{2}\right)\left(\frac{2}{s}\right)^{\frac{\nu}{2}}}\\
       &= \frac{s}{2} \frac{\Gamma\left(\frac{\nu}{2}-1\right)} {\frac{\nu-2}{2}\Gamma\left(\frac{\nu}{2}-1\right)}\\
       &= \frac{s}{\nu-2}
@@ -647,14 +648,14 @@ of an infinite variance we have a closed form solution for $\nu$ and $s$:
 \begin{proposition}\label{InvertedGamma1Mode}
   The mode of $Y\sim IG_1(\nu, s)$ is:
   \[
-    m = \sqrt{\frac{\nu-1}{s}}
+    m = \sqrt{\frac{s}{\nu+1}}
   \]
 \end{proposition}
 
 \begin{proof}[Proof of proposition \ref{InvertedGamma1Mode}]
   We have:
   \[
-    \frac{\mathrm d}{\mathrm d y} f(y) \propto y^{\nu}e^{-\frac{s}{2}y^2}\left(\frac{\nu-1}{y^2}-s\right)
+    \frac{\mathrm d}{\mathrm d y} f(y) \propto y^{-\nu-2}e^{-\frac{s}{2y^2}}\left(\frac{s}{y^2}-(\nu+1)\right)
   \]
   which is zero if and only if $y = m$.
 \end{proof}
@@ -663,21 +664,21 @@ Again one can define the prior using the mode and the
 variance. Substituting the expression for the mode in the expression
 for $\sigma^2$ and rearranging we obtain:
 \[
-\sigma^2m^2 = \frac{\nu-1}{\nu-2} - \frac{\nu-1}{2} \left(\frac{\Gamma\left(\frac{\nu-1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)}\right)^2
+\frac{\sigma^2}{m^2} = \frac{\nu+1}{\nu-2} - \frac{\nu+1}{2} \left(\frac{\Gamma\left(\frac{\nu-1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)}\right)^2
 \]
-\Dynare\ numerically solves this equation for $\nu$ and computes
-$s = \nicefrac{\nu-1}{m^2}$. Note that in the case of an infinite
+This equation can be solved numerically for $\nu$, and we then have
+$s = (\nu+1)m^2$. Note that in the case of an infinite
 variance we have a closed form solution:
 \[
   \begin{split}
     \nu &= 2\\
-    s &= \frac{1}{m^2}
+    s &= 3m^2
   \end{split}
 \]
 
 The inverse gamma distribution of type I (type II) is usually used as
 a prior for the standard deviation (resp. variance) of a structural
-(or measurement) shock. The rational is that in linear models with
+(or measurement) shock. The rationale is that in linear models with
 gaussian noise, the Normal (for the parameters) – Inverse Gamma
 (for the variance of the error) prior is conjugate. Obviously this is
 not true for DSGE models, there is no computational advantage in
